@@ -1,0 +1,43 @@
+/* SGE Basketball full-game d100 card edition; Alpha 1.0.5 FAC & NCAA Big Ten v1.0.
+   Core outcomes use source bands; missing attribution is never fabricated. */
+(function(root){
+'use strict';const D=root.SGEBBData,T=new Map(D.teams.map(t=>[t.id,t])),uid=()=>root.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2),clone=x=>JSON.parse(JSON.stringify(x)),add=(d,n)=>new Date(Date.parse(d+'T00:00:00Z')+n*864e5).toISOString().slice(0,10);
+for(const t of T.values())t.playable=['2PT','3PT','DRAW','ORB','DREB'].every(k=>t.finders[k]?.every(p=>p&&t.players[p]));
+function team(id){const t=T.get(id);if(!t?.playable)throw Error('Team card is incomplete: '+id);return t}
+const facMean=D.fac.reduce((n,f)=>n+f[6],0)/D.fac.length;
+const stat=()=>({pts:0,fga:0,fgm:0,threeA:0,threeM:0,fta:0,ftm:0,orb:0,drb:0,ast:0,stl:0,blk:0,to:0,pf:0,suppOrb:0});
+function shuffle(r){let a=D.fac.map((_,i)=>i);for(let i=a.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function game(road,home,date,r=Math.random){let a=team(road),b=team(home);if(road===home||a.league!==b.league)throw Error('Choose different teams from the same league.');return {id:uid(),road,home,date,league:a.league,period:1,clock:a.league==='NBA'?720:1200,side:0,score:[0,0],periods:[[0,0]],fouls:[0,0],stats:[stat(),stat()],players:[Object.fromEntries(Object.keys(a.players).map(k=>[k,stat()])),Object.fromEntries(Object.keys(b.players).map(k=>[k,stat()]))],deck:shuffle(r),pos:0,shuffles:0,idx:0,log:[],done:false}}
+function draw(g,r){if(g.pos===g.deck.length){g.deck=shuffle(r);g.pos=0;g.shuffles++}return D.fac[g.deck[g.pos++]]}
+function band(a,n){return a.find(x=>n<=x[1])?.[0]}
+function pick(g,t,k,r,avoid){let f=t.finders[k];if(!f)return null;let n=draw(g,r)[1]-1;for(let i=0;i<100;i++){let p=f[(n+i)%100];if(p&&p!==avoid)return p}return null}
+function statAdd(g,s,p,k,v=1){g.stats[s][k]+=v;if(p&&g.players[s][p])g.players[s][p][k]+=v}
+function points(g,s,p,n){statAdd(g,s,p,'pts',n);g.score[s]+=n;g.periods[g.period-1][s]+=n}
+function eventCode(v){return ({Turnover:'TO','Shooting Foul':'SF','Non-Shoot Foul':'NSF','2PT Attempt':'2PT','3PT Attempt':'3PT'})[v]||v}
+function defCode(v){return ({Block:'BLK','Heavy -2':'HVY','Contest -1':'CON',Normal:'NORM','Breakdown +6':'BRK'})[v]||v}
+function step(g,r=Math.random){if(g.done)return g;if(g.idx>=2000)throw Error('Game exceeded safety limit.');const s=g.side,d=1-s,a=team(s?g.home:g.road),b=team(d?g.home:g.road),f=draw(g,r),row={period:g.period,clock:g.clock,side:s,fac:f[0],roll:f[1],parts:[],score:null};let retain=false;
+ let shotRoll=f[3],defRoll=f[4],reb=f[5],clock=f[6];if(g.league==='NCAA'){shotRoll=draw(g,r)[3];defRoll=draw(g,r)[4];reb=draw(g,r)[5];clock=draw(g,r)[6];clock=Math.max(1,Math.round(clock*2400/(2*((a.pace+b.pace)/2)*facMean)))}
+ const ev=eventCode(band(a.event,f[1]));row.event=ev;const mark=(v)=>row.parts.push(v);
+ function rebound(roll,dr,sr,allowPut){const faces=a.league==='NCAA'?a.orbPct/5:3;const live=roll<=Math.floor(faces)||(roll===Math.floor(faces)+1&&dr<=(faces%1)*100);let supplemental=a.orbFlat&&(roll<=a.orbFlat||(roll===a.orbFlat+1&&(a.name==='OKLAHOMA CITY THUNDER'?(dr<=40||(dr<=45&&sr<=59)):dr<=a.orbFrac)));if(live&&allowPut){const p=pick(g,a,'ORB',r);statAdd(g,s,p,'orb');mark((p||'Team')+' ORB');return p}
+  if(supplemental&&!live){const p=pick(g,a,'ORB',r);statAdd(g,s,p,'orb');statAdd(g,s,p,'suppOrb');mark('Statistical ORB (no putback)')}else{const p=pick(g,b,'DREB',r);statAdd(g,d,p,'drb');mark((p||'Team')+' DREB')}return null}
+ function shot(p,type,sr,dr,rr,putback=false){const value=type==='3PT'?3:2,def=defCode(band(b.defense,dr)),rating=a.players[p][value===3?1:0],mod={HVY:-2,CON:-1,NORM:0,BRK:6,BLK:0}[def],made=def!=='BLK'&&sr<=rating+mod;statAdd(g,s,p,'fga');if(value===3)statAdd(g,s,p,'threeA');mark(p+' '+value+'PT '+(made?'made':'miss')+' ('+def+' '+sr+'/'+(rating+mod)+')');
+  if(made){statAdd(g,s,p,'fgm');if(value===3)statAdd(g,s,p,'threeM');points(g,s,p,value);if(!putback&&a.ast!=null){let q=Math.min(100,Math.max(0,a.ast+({A:-15,B:0,C:15}[a.players[p][3]]||0)))/5;if(rr<=Math.floor(q)||(rr===Math.floor(q)+1&&dr<=(q%1)*100)){let passer=pick(g,a,'AST',r,p);statAdd(g,s,passer,'ast');mark((passer||'Team')+' AST')}}return null}
+  if(def==='BLK'||b.block!=null&&dr<=b.block){let blocker=pick(g,b,'BLK',r);statAdd(g,d,blocker,'blk');mark((blocker||'Team')+' BLK')}
+  return rebound(rr,dr,sr,true)}
+ function put(p){let depth=0;while(p){if(++depth>100)throw Error('Rebound chain exceeded safety limit');let z=draw(g,r),dr=z[4],rr=z[5];if(g.league==='NCAA'){dr=draw(g,r)[4];rr=draw(g,r)[5]}p=shot(p,'2PT',z[3],dr,rr,true)}}
+ function ft(n,oneAndOne=false){const p=pick(g,a,'DRAW',r);let made=false;for(let j=0;j<n;j++){let z=draw(g,r);statAdd(g,s,p,'fta');made=z[3]<=a.players[p][2];if(made){statAdd(g,s,p,'ftm');points(g,s,p,1)}mark(p+' FT '+(made?'made':'miss'));if(j===0&&!made&&oneAndOne)break}if(!made&&g.league==='NCAA'){let z=draw(g,r);put(rebound(z[5],z[4],z[3],true))}}
+ if(ev==='TO'){statAdd(g,s,null,'to');if(shotRoll<=15){g.fouls[s]++;statAdd(g,s,null,'pf');mark('Offensive foul; no steal')}else if(b.steal!=null&&defRoll<=b.steal){let p=pick(g,b,'STL',r);statAdd(g,d,p,'stl');mark((p||'Team')+' STL')}}
+ else if(ev==='SF'||ev==='NSF'){g.fouls[d]++;statAdd(g,d,null,'pf');if(ev==='SF')ft(2);else if(g.league==='NBA'&&g.fouls[d]>=5||g.league==='NCAA'&&g.fouls[d]>=10)ft(2);else if(g.league==='NCAA'&&g.fouls[d]>=7)ft(2,true);else{retain=true;mark('Non-shooting foul; possession retained')}}
+ else if(ev==='2PT'||ev==='3PT'){let p=pick(g,a,ev,r);put(shot(p,ev,shotRoll,defRoll,reb))}
+ else throw Error('Unknown event '+ev);
+ g.clock=Math.max(0,g.clock-clock);g.idx++;row.score=[...g.score];row.clockAfter=g.clock;g.log.push(row);if(!retain)g.side=d;
+ const regulation=g.league==='NBA'?4:2;if(g.clock===0){if(g.period>=regulation&&g.score[0]!==g.score[1])g.done=true;else{if(g.period>=regulation+20)throw Error('Overtime limit reached');g.period++;g.clock=g.period>regulation?300:g.league==='NBA'?720:1200;g.periods.push([0,0]);g.fouls=[0,0]}}
+ return g}
+function simulate(g,r=Math.random){while(!g.done)step(g,r);return g}
+function createSeason(name,set,ids,weeks,date,post=true){if(!name.trim()||ids.length<2||new Set(ids).size!==ids.length||ids.some(id=>team(id).league!==set)||!Number.isInteger(weeks)||weeks<1||weeks>82)throw Error('Choose at least two playable teams and 1–82 rounds.');let a=[...ids];if(a.length%2)a.push(null);let fixtures=[];for(let w=0;w<weeks;w++){for(let j=0;j<a.length/2;j++){let x=a[j],y=a[a.length-1-j];if(x&&y){if((w+j)%2)[x,y]=[y,x];fixtures.push({id:uid(),road:x,home:y,date:add(date,w*3),week:w+1,stage:'Regular season',game:null})}}a.splice(1,0,a.pop())}return {id:uid(),name:name.trim(),set,ids:[...ids],weeks,start:date,post,fixtures,champion:null}}
+function table(s){const rows=new Map(s.ids.map(id=>[id,{id,w:0,l:0,pf:0,pa:0}]));for(const f of s.fixtures){if(!f.game?.done||f.stage!=='Regular season')continue;let a=rows.get(f.road),b=rows.get(f.home),[x,y]=f.game.score;a.pf+=x;a.pa+=y;b.pf+=y;b.pa+=x;if(x>y){a.w++;b.l++}else{b.w++;a.l++}}return [...rows.values()].sort((a,b)=>b.w/(b.w+b.l||1)-a.w/(a.w+a.l||1)||(b.pf-b.pa)-(a.pf-a.pa)||a.id.localeCompare(b.id))}
+function update(s){if(s.champion||s.fixtures.some(f=>!f.game?.done))return;const post=s.fixtures.filter(f=>f.stage!=='Regular season');if(!s.post){s.champion=table(s)[0].id;return}let seeds,round,date;if(!post.length){let n=Math.min(16,2**Math.floor(Math.log2(s.ids.length)));seeds=table(s).slice(0,n).map(x=>x.id);round=1;date=add(s.start,s.weeks*3)}else{round=Math.max(...post.map(f=>f.round))+1;const prev=post.filter(f=>f.round===round-1);seeds=prev.map(f=>f.game.score[0]>f.game.score[1]?f.road:f.home);if(seeds.length===1){s.champion=seeds[0];return}date=add(prev[0].date,3)}const stage=seeds.length===2?'Championship':seeds.length===4?'Semifinal':seeds.length===8?'Quarterfinal':'Round of 16';for(let j=0;j<seeds.length/2;j++)s.fixtures.push({id:uid(),road:seeds[seeds.length-1-j],home:seeds[j],date,stage,round,game:null})}
+function finish(s,g){if(!g.done)throw Error('Game not complete.');if(g.fixtureId){const l=s.seasons.find(l=>l.id===g.seasonId),f=l?.fixtures.find(x=>x.id===g.fixtureId);if(!f||f.game)throw Error('Fixture not available.');f.game=clone(g);update(l)}else if(!s.exhibitions.some(x=>x.id===g.id))s.exhibitions.push(clone(g));s.live=null}
+function fixtureGame(s,l,f){if(f.game||f.date>s.date)throw Error('Fixture is not due or is completed.');const g=game(f.road,f.home,s.date);g.seasonId=l.id;g.fixtureId=f.id;return g}
+root.SGEBBEngine={D,T,team,game,step,simulate,createSeason,table,finish,fixtureGame};
+})(globalThis);

@@ -1,0 +1,11 @@
+/* Boxing 1.1 adapter: same universe, shared date, original fight simulation. */
+(function(){
+const C=SGECore,U=SGEUniverse,E=SGEEngine,P=SGEPromoter,L=SGELiving;
+const get=s=>s?.universes?.[0];
+function create(w){const u=U.create(w.name+' • Boxing',w.date,SGEBoxingRoster,w.id+'-boxing');SGEElo.enable(u);P.ensure(u);return {v:11,universes:[u],activeUniverse:u.id,customBoxers:[],customDivisions:{},archive:[],bout:null,selection:[0,SGEBoxingRoster.find(f=>f.name==='Mike Tyson').id,12],tactics:['Balanced','Balanced'],ratings:{},portraits:{},bio:{}}}
+function validate(s,w){const u=get(s);return !!u&&s.universes.length===1&&s.activeUniverse===u.id&&u.date===w.date&&U.validDate(u.date)&&!!u.fighters&&!!u.titles&&Array.isArray(u.archive)&&Array.isArray(u.schedule)&&Array.isArray(s.archive)&&Object.values(u.fighters).every(f=>f.profile&&Number.isFinite(f.elo)&&Array.isArray(f.history))&&u.schedule.every(m=>u.fighters[m.red]&&u.fighters[m.blue]&&U.validDate(m.date)&&['scheduled','completed','canceled','in-progress'].includes(m.status))}
+function advance(s,target,simulate){const u=get(s);if(U.pending(u).some(m=>m.status==='in-progress'))throw Error('Resume and finish the live boxing bout before advancing the master calendar.');if(!simulate){U.advance(u,target);return 0}let n=0;if(L.enabled(u)){const x=L.advance(u,target,E,Math.random,60);if(!x.complete)throw Error('Too many boxing cycles; advance a shorter interval.');n=x.fights}else{const x=P.advanceThrough(u,target,E,Math.random,500);if(!x.complete)throw Error('Too many booked fights; advance a shorter interval.');n=x.fights}return n}
+function events(s){const u=get(s);return u.schedule.map(m=>{let a=u.fighters[m.red]?.profile.name||'Unknown',b=u.fighters[m.blue]?.profile.name||'Unknown';return {id:m.id,sport:'boxing',source:'engine',date:m.date,title:a+' vs. '+b,venue:m.venue,status:m.status,result:m.status==='completed'?(m.result.winner===null?'Draw':m.result.winner===0?a+' wins':b+' wins')+' · '+m.result.method+' · R'+m.result.round:'',titleFight:m.title}})}
+function summary(s){const u=get(s);return {athletes:Object.keys(u.fighters).length,completed:u.archive.length,scheduled:U.pending(u).length,champions:Object.values(u.titles).filter(t=>t.champion!==null).length}}
+C.register('boxing',{create,validate,advance,events,summary});
+})();
