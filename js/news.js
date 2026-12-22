@@ -36,6 +36,12 @@ function matchup(h,e,a,b){const p=prob(h,histKey(e,a.id)),q=prob(h,histKey(e,b.i
 function tail(a,v,upper,prior=.5){return clamp((a.filter(x=>upper?x>=v:x<=v).length+8*prior)/(a.length+8),.01,1)}
 function metricHistory(h,e,m){const full=h.metrics.get(e.k+'|'+m.metric+'|'+m.id)||[],pool=h.metrics.get(e.k+'|'+m.metric)||[];return full.length>=5?full:pool}
 function winIndex(e){if(e.win>=0)return e.win;if(e.group)return e.ranking?.[0]??-1;if(e.score?.length===2&&e.score[0]!==e.score[1])return e.score[0]>e.score[1]?0:1;return -1}
+function report(e,h){
+ const people=e.people||[],winner=winIndex(e),rank=e.ranking||[],lines=people.map((p,i)=>({name:p.name,score:Number.isFinite(e.score?.[i])?e.score[i]:null,place:e.group&&rank.includes(i)?rank.indexOf(i)+1:null,record:h?(h.records.get(histKey(e,p.id))||[0,0]).join('–'):null}));
+ const order=e.group&&rank.length?[...rank.map(i=>lines[i]).filter(Boolean),...lines.filter((_,i)=>!rank.includes(i))]:lines;
+ const highlights=e.metrics.filter(m=>Number.isFinite(m.v)).slice().sort((a,b)=>a.metric.localeCompare(b.metric)||(a.invert?a.v-b.v:b.v-a.v)).filter((m,i,a)=>i===0||m.metric!==a[i-1].metric).slice(0,8).map(m=>({name:m.name,metric:m.metric,value:m.v,unit:m.unit||''}));
+ return {context:e.context||'',lines:order,highlights,group:!!e.group,winner:people[winner]?.name||null,title:!!e.title,margin:!e.group&&e.score?.length===2?Math.abs(e.score[0]-e.score[1]):null,detail:e.detail||'',adverse:(e.bad||[]).map(p=>p.name+' '+p.why)};
+}
 function stories(e,h){
  const out=[], add=(id,headline,p,d,why,detail=e.detail||'')=>out.push({id:e.id+':'+id,sourceId:e.id,sport:e.k,sourceDate:e.date,estimated:!!e.estimated,headline,detail:String(detail||''),context:e.context||'',rating:rating(p,d),probability:round(p),why,direction:Math.sign(d)});
  const ps=e.people||[],i=winIndex(e),a=ps[i],b=ps[1-i],score=e.score?.join('–')||'';
@@ -60,9 +66,9 @@ function sync(w){
  if(!w)return;const n=w.news||(w.news={version:1,from:w.start,sealedThrough:C.addDays(w.start,-1),editions:{},draft:null,late:{}});
  const past=new Set(vals(n.editions).flatMap(ed=>ed.sourceIds)), old=new Set(n.draft?.sourceIds||[]), groups=new Map();
  for(const e of extract(w)){let d=n.late[e.id]||e.date;if(!past.has(e.id)&&d<=n.sealedThrough){d=old.has(e.id)&&n.draft.date>n.sealedThrough?n.draft.date:w.date;n.late[e.id]=d}if(!groups.has(d))groups.set(d,[]);groups.get(d).push(e)}
- const h=history(),previous=n.draft;for(const d of [...new Set([...groups.keys(),w.date,...(previous?[previous.date]:[])])].sort()){const events=groups.get(d)||[];if(d>n.sealedThrough){const ids=events.map(e=>e.id),missing=previous?.date===d?previous.sourceIds.filter(id=>!ids.includes(id)):[],items=[...events.flatMap(e=>stories(e,h)),...(previous?.date===d?previous.stories.filter(s=>missing.includes(s.sourceId)):[])].sort(compare),ed={date:d,sealed:d<w.date,sourceIds:[...ids,...missing],stories:items};if(d===w.date)n.draft=ed;else if(ed.sourceIds.length)n.editions[d]=ed}for(const e of events)learn(h,e)}
+ const h=history(),previous=n.draft;for(const d of [...new Set([...groups.keys(),w.date,...(previous?[previous.date]:[])])].sort()){const events=groups.get(d)||[];if(d>n.sealedThrough){const ids=events.map(e=>e.id),missing=previous?.date===d?previous.sourceIds.filter(id=>!ids.includes(id)):[],items=[...events.flatMap(e=>stories(e,h)),...(previous?.date===d?previous.stories.filter(s=>missing.includes(s.sourceId)):[])].sort(compare),ed={date:d,sealed:d<w.date,sourceIds:[...ids,...missing],stories:items,reports:{...Object.fromEntries(missing.map(id=>[id,previous?.reports?.[id]]).filter(x=>x[1])),...Object.fromEntries(events.map(e=>[e.id,report(e,h)]))}};if(d===w.date)n.draft=ed;else if(ed.sourceIds.length)n.editions[d]=ed}for(const e of events)learn(h,e)}
  n.sealedThrough=C.addDays(w.date,-1);return n;
 }
 function validate(w){const n=w.news;if(!n)return true;let valid=e=>e&&C.validDate(e.date)&&Array.isArray(e.sourceIds)&&Array.isArray(e.stories)&&e.stories.every(s=>typeof s.id==='string'&&typeof s.headline==='string'&&typeof s.rating==='number'&&s.rating>=.5&&s.rating<=1.5);return n.version===1&&n.from===w.start&&C.validDate(n.sealedThrough)&&n.sealedThrough<=w.date&&n.editions&&n.late&&Object.entries(n.editions).every(([d,e])=>d===e.date&&d<=n.sealedThrough&&valid(e))&&(!n.draft||valid(n.draft))}
-root.SGENews={rating,compare,extract,sync,edition,validate};
+root.SGENews={rating,compare,extract,sync,edition,validate,report};
 })(globalThis);

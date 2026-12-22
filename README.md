@@ -1,6 +1,13 @@
-# SGE Sports Universe — Alpha 0.8 Daily Sports Edition
+# SGE Sports Universe — Alpha 0.9 Schedule Center & Daily Sports
 
 The Alpha 0.6 Commissioner edition remains intact. Track & Field now uses the user's historical Decathlon Strategy source data and original FAC cards. This release focuses on track and field, not the broader planned Dynamic Sports World.
+
+## Alpha 0.9
+- Schedule Center creates playable schedules for all 12 sports. Select a roster/collection, format, date, cadence, and entrants; preview all fixtures (first 100 displayed) before committing. It creates schedules in the original engine rather than adding manual placeholders, and checkpoints the universe first.
+- Football and basketball use original league-round scheduling and optional playoffs. Baseball, hockey, tennis and MMA support single/double round-robin with optional playoffs. Golf/motorsport keep their existing tour/race templates; athletics offers full decathlon or individual events; Olympics uses its festival format. Soccer can create a custom league or power-of-two cup, or track a previously untracked existing competition. Boxing generates a card of eligible ranked matchups using the promoter engine and may return fewer bouts if eligibility is limited.
+- Recurrence and autosimulation are opt-in. Cadence applies to regular-season/tour fixtures, not dynamically generated postseason dates. Existing schedules remain unchanged. Soccer and boxing do not support automatic recurring series through the hub.
+- Daily Sports includes a per-day summary, longer factual result reporting, score tables, recorded statistical leaders/marks, related headline perspectives, and a complete daily scoreboard. One lead per source event reduces duplication with all ranked perspectives available via related coverage/filter. Archived rating/headlines remain unchanged; newly created articles snapshot event facts and earlier-day records, older ones use available stored game details without inventing earlier records.
+- Same storage and URL; back up the universe before switching devices or restoring. The browser-local save is not stored on GitHub.
 
 ## Alpha 0.8 — Daily Sports
 
