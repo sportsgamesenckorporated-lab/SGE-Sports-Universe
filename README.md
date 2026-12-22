@@ -1,3 +1,42 @@
+# SGE Sports Universe — Alpha 0.8 Daily Sports Edition
+
+The Alpha 0.6 Commissioner edition remains intact. Track & Field now uses the user's historical Decathlon Strategy source data and original FAC cards. This release focuses on track and field, not the broader planned Dynamic Sports World.
+
+## Alpha 0.8 — Daily Sports
+
+Open **Daily Sports** in the main menu or dashboard. The live edition includes the completed results of the simulated calendar day. Advance the calendar, and each previous date becomes an archived edition, including quiet days. Select any archived date or use previous/next, filter by sport or impact direction, or print the edition.
+
+Story Impact Index 1.0: `rating = 1 + direction × 0.50 × clamp((0.50 − P)/0.49, 0, 1)`, rounded to two decimals. Direction is +1 for positive news, −1 for negative news, 0 for neutral news; P is an estimated probability. The top headline is selected by absolute distance from 1.00 (ties have a stable ID ordering). Both 1.50 and 0.50 have maximum prominence. P = 0.25 produces 1.26 or 0.74; P = 0.10 produces 1.41 or 0.59.
+
+Team/individual win expectations are based on smoothed earlier-day win/loss records (3 pseudo-wins + 3 pseudo-losses); field winners use normalized smoothed probabilities. Score margins and individual performance tails use earlier-day samples with an eight-observation smoothing prior. Five-result streak milestones use a rough independent-result probability estimate; draws break streaks. Championship and explicit adverse-event probabilities are editorial presets, not empirical estimates. New/rare statistics have conservative or sport-specific initial priors. Scores are comparable editorial indicators, not calibrated betting odds.
+
+All 12 sports supply completed-result stories. Structured individual statistics include basketball scoring, football long scoring plays, available baseball Quick Play block metrics, and valid track-and-field event marks. Golf cuts and athletics withdrawals also receive adverse stories. Other sports use results and field standings rather than inventing missing player statistics. Manual legacy results are neutral unless structured outcome information exists; not every conceivable news event (injuries, transactions, media narratives) is simulated by the original engines. Equal good/bad results can generate separate perspectives. Up to six unusually strong or poor individual statistics per contest appear in the edition.
+
+Existing universe schema and storage keys are unchanged. The archive is an additive per-universe field; Alpha 0.7 backup imports can reconstruct available historical results on first save. Undated imports are marked estimated; a result newly reported for a sealed date is published in the current edition as a late report. Archived story contents stay locked rather than being retroactively rescored. Quiet dates are represented compactly. Standard backup/export and recovery checkpoint include the archive. A restored checkpoint restores the earlier archive too. No data is sent to an external news source.
+
+Deployment: extract the ZIP, upload the contents to the existing GitHub Pages repository root (not a containing folder), including all directories. Keep the existing Pages URL to preserve browser-local storage. Export a backup first. Refresh, then use Apply update if prompted. This release provides an offline-capable PWA.
+
+## Play
+Sports → Track & Field → Play → select competitors → choose Full decathlon or an individual event, FAC or Dice engine, and (for a decathlon) official formula or basic placement scoring. Start contest. Choose a strategy per athlete each event, or leave Automa enabled. Next event advances all competitors; Automa to finish resolves remaining events. Competitions supports scheduled meets and Commissioner simulation.
+
+All ten disciplines: 100m, long jump, shot put, high jump, 400m, 110m hurdles, discus, pole vault, javelin, and 1500m. Full meets follow the two-day ten-event order. Individual long jump uses source standalone three-attempt rules, strategy band shift and takeoff foul check; other individual events use a single shared-core performance resolution. Individual contests rank valid marks; displayed points are reference formula equivalents.
+
+## Sources and fidelity
+- Official Rulebook v2.2: core sequence, strategy, energy, 13-card meet state, two scoring methods, Automa standing/urgency/energy rules and rare-event checks.
+- DecathlonStrategy_Finished_Lookup.xlsx: eleven existing athlete marks, event increments and official scoring formulas.
+- Core v2.1 Candidate and FAC Production Spec workbooks: nine additional athletes (20 total), country/era, independent historical catastrophe risks for O'Brien/Nool pole vault and Warner shot put/pole vault, and 10 energy cap used as a provisional common start/max because current individual energy values were not supplied. Energy carries between days per rulebook v2.2.
+- Original FAC v2.3 Universal Modifier PNG ZIP: all 100 numbered cards transcribed from printed strategy bands and CSV manifest, including actual modifiers, Catastrophe card 064 and World Record Pace card 037. Actual Safe distribution is 5 Poor / 15 Below / 55 Typical / 20 Strong / 5 Exceptional, which differs from the later rulebook's stated distribution. Physical deck outcomes prevail; other strategy distributions match. Deck reshuffles when exhausted.
+- Dice Engine Amendment v1.1: ordered 3d6 and modifier dice.
+- Long Jump Standalone PDF: three attempts, strategy band shift and takeoff checks.
+- The complete event-specific catastrophe and World Record Pace charts were not available. Historical risks are independent rolls; general Catastrophe trigger is logged with no invented automatic failure. For World Record Pace, manually enter the reference mark; Strong ties it and Exceptional improves by one source increment. Otherwise normal mark is retained. Entered references are not verified world records.
+- Legal-height rounding uses workbook modifier increments; bespoke bar-height charts unavailable. Basic scoring shares tied placement points and compares event finishes for overall ties. Exact ties are shared in the displayed result, but the hub championship field stores the first tied entrant.
+- Legacy simplified engine remains for resuming 0.6 live decathlon meets. Old completed results are unchanged. Roster migration appends missing nine historical profiles, retaining old IDs and marks. New contests default to FAC. The remaining eleven sports retain their old simulations; Olympics' separate national-event model is unchanged.
+- Save format remains unchanged. Export a backup before replacing files. Upload the extracted root files and folders to the same GitHub repository; make sure sports/extra and sports/athletics retain their directory structure. Apply update when offered.
+
+## Tests
+15 Node suites including previous regression suites and new Decathlon integration and mock UI tests. 20 full meets across engines/scoring modes and ten individual events; verified score reconciliation, migration, unaffordable strategy safeguard, tied placements, reference record check, deck reshuffle and calendar integration. No physical iPhone/browser testing.
+
+## Earlier release notes
 # SGE Sports Universe — Alpha 0.6 Commissioner Edition
 
 Upgrade from Alpha 0.5. All twelve sports, original four established engines, same browser storage database/key and schema. The Commissioner adds administrative tools and optional recurring series, without replacing individual sport workflows.
