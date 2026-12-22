@@ -1,0 +1,18 @@
+const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('node:assert/strict');
+const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),c=vm.createContext({console,URL,crypto:require('node:crypto').webcrypto});c.window=c;
+for(const m of html.matchAll(/<script src="([^"]+)"/g))if(!['js/store.js','js/app.js','js/pwa.js'].includes(m[1]))vm.runInContext(fs.readFileSync(path.join(__dirname,'..',m[1]),'utf8'),c);
+vm.runInContext(`(()=>{
+const C=SGECore,L=SGELife,E=SGEExtra,w=C.create('Career test','2027-01-01',['tennis','baseball','football','golf','mma']);let seed=94;const rng=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296};
+const before=JSON.stringify(w.modules);if(!L.enable(w)||JSON.stringify(w.modules)!==before||!C.validateWorld(w))throw Error('opt-in changes original data');
+const p=Object.values(w.life.people).find(p=>p.sport==='tennis'),r=w.modules.tennis.roster.find(r=>r.id===p.sourceId),baseline=r.r.slice();L.change(w,p.id,'injury','3');if(!r.r.every((x,i)=>x===Math.max(1,baseline[i]-1)))throw Error('native injury penalty');L.sync(w);if(!r.r.every((x,i)=>x===Math.max(1,baseline[i]-1)))throw Error('cumulative injury');
+let a=C.advance(w,'2027-01-05',false).world;if(a.life.people[p.id].injury||JSON.stringify(a.modules.tennis.roster.find(r=>r.id===p.sourceId).r)!==JSON.stringify(baseline))throw Error('recovery');
+if(!a.news.editions['2027-01-04']?.stories.some(s=>s.headline.includes('cleared to return')))throw Error('recovery headline archive');
+if(L.generate(a,'tennis')!==4||L.generate(a,'tennis')!==0)throw Error('class idempotency');const rookie=Object.values(a.life.people).find(p=>p.sport==='tennis'&&p.status==='prospect');L.change(a,rookie.id,'activate');if(!a.modules.tennis.roster.some(r=>r.id===rookie.sourceId)||!C.validateWorld(a))throw Error('playable rookie validation');
+const ts=a.modules.tennis,op=ts.roster.find(r=>r.id!==rookie.sourceId),rp=ts.roster.find(r=>r.id===rookie.sourceId);for(let i=0;i<3;i++){const g=E.simulate(E.start('tennis',[op,rp],a.date,{},rng),rng);E.finish(ts,g)}L.sync(a);if(!Object.values(a.life.rivals).some(r=>r.meetings===3)||!a.life.events.some(e=>e.type==='rivalry'))throw Error('rivalry');
+const ev=a.life.events.length;L.sync(a);if(a.life.events.length!==ev)throw Error('duplicate events');
+L.generate(a,'football');const f=Object.values(a.life.people).find(p=>p.sport==='football'&&p.status==='prospect'),teams=L.teams(a,'football');L.change(a,f.id,'sign',teams[0].id);L.change(a,f.id,'transfer',teams[1].id);L.change(a,f.id,'release');if(f.status!=='free'||f.team)throw Error('free agency');SGENews.sync(a);const media=SGEMedia.entries(a).find(e=>e.report.life&&e.title.includes('free agency'));if(!media||!SGEMedia.broadcast(media).scenes.some(s=>s.label.includes('LIVING UNIVERSE')))throw Error('media coverage');
+const old=JSON.stringify(a.modules.tennis.exhibitions);a=C.advance(a,'2027-03-10',false).world;if(JSON.stringify(a.modules.tennis.exhibitions)!==old||!C.validateWorld(a))throw Error('historical results changed');
+const save=C.clone({schema:1,worlds:[a],active:a.id});if(!C.validate(save))throw Error('save roundtrip');
+const paused=save.worlds[0];paused.life.auto=false;const count=paused.life.events.length;const later=C.advance(paused,'2027-05-01',false).world;if(later.life.events.length>count+Object.values(paused.life.people).filter(p=>p.injury).length)throw Error('paused progression');
+const legacy=C.create('Old','2027-01-01',['baseball']);if(!C.validateWorld(legacy)||legacy.life)throw Error('old save');console.log('PASS: opt-in, native injury and recovery, playable rookie, rivalry, team transactions, media, archive, calendar, unchanged results, save compatibility');
+})()`,c);

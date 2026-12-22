@@ -26,6 +26,7 @@ function extract(w){
  for(const b of arr(s.blocks)){const metrics=[];for(const l of arr(b.lines))for(const [key,v] of Object.entries(l.stats||{}))if(/^(HR|K|SO|SB|RBI)$/i.test(key)&&Number.isFinite(v))metrics.push({id:l.name,name:l.name,metric:key,v,low:false,unit:key});add({id:k+':block:'+b.id,k,date:b.date,context:'Quick Play · 16-game block',headline:'Quick Play baseball statistical block completed',metrics})}
  }
  for(const f of arr(w.fixtures))if(f.status==='completed')add({id:'manual:'+f.id,k:f.sport,date:f.date,context:f.venue,headline:f.title,detail:f.result});
+ for(const e of arr(w.life?.events))add({id:e.id,k:e.sport,date:e.date,context:"Living Universe · "+e.type,headline:e.headline,detail:e.detail,life:e,metrics:[]});
  return out;
 }
 function clampDate(d,a,b){return d<a?a:d>b?b:d}
@@ -40,10 +41,11 @@ function report(e,h){
  const people=e.people||[],winner=winIndex(e),rank=e.ranking||[],lines=people.map((p,i)=>({name:p.name,score:Number.isFinite(e.score?.[i])?e.score[i]:null,place:e.group&&rank.includes(i)?rank.indexOf(i)+1:null,record:h?(h.records.get(histKey(e,p.id))||[0,0]).join('–'):null}));
  const order=e.group&&rank.length?[...rank.map(i=>lines[i]).filter(Boolean),...lines.filter((_,i)=>!rank.includes(i))]:lines;
  const highlights=e.metrics.filter(m=>Number.isFinite(m.v)).slice().sort((a,b)=>a.metric.localeCompare(b.metric)||(a.invert?a.v-b.v:b.v-a.v)).filter((m,i,a)=>i===0||m.metric!==a[i-1].metric).slice(0,8).map(m=>({name:m.name,metric:m.metric,value:m.v,unit:m.unit||''}));
- return {context:e.context||'',lines:order,highlights,group:!!e.group,winner:people[winner]?.name||null,title:!!e.title,margin:!e.group&&e.score?.length===2?Math.abs(e.score[0]-e.score[1]):null,detail:e.detail||'',adverse:(e.bad||[]).map(p=>p.name+' '+p.why)};
+ return {life:!!e.life,context:e.context||'',lines:order,highlights,group:!!e.group,winner:people[winner]?.name||null,title:!!e.title,margin:!e.group&&e.score?.length===2?Math.abs(e.score[0]-e.score[1]):null,detail:e.detail||'',adverse:(e.bad||[]).map(p=>p.name+' '+p.why)};
 }
 function stories(e,h){
  const out=[], add=(id,headline,p,d,why,detail=e.detail||'')=>out.push({id:e.id+':'+id,sourceId:e.id,sport:e.k,sourceDate:e.date,estimated:!!e.estimated,headline,detail:String(detail||''),context:e.context||'',rating:rating(p,d),probability:round(p),why,direction:Math.sign(d)});
+ if(e.life){add('story',e.headline,e.life.probability,e.life.direction,'Simulated career event · editorial impact estimate',e.detail);return out}
  const ps=e.people||[],i=winIndex(e),a=ps[i],b=ps[1-i],score=e.score?.join('–')||'';
  if(a&&e.group){let p=prob(h,histKey(e,a.id))/ps.reduce((sum,x)=>sum+prob(h,histKey(e,x.id)),0); if(e.title)p=Math.min(p,.05);add('winner',a.name+' wins '+e.context,p,1,e.title?'Championship prior':'Smoothed pre-day field win records',e.detail||score);if(ps.length>=4&&e.ranking?.length===ps.length){const last=ps[e.ranking.at(-1)];if(last&&last!==a)add('last',last.name+' finishes last in '+e.context,1/ps.length,-1,'Equal-entry last-place baseline',e.detail||score)}}
  else if(a&&b){let p=matchup(h,e,a,b),why='Pre-day win records (smoothed)';

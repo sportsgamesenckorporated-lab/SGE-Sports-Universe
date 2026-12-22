@@ -1,6 +1,13 @@
-# SGE Sports Universe — Alpha 0.12 Records & Statistics
+# SGE Sports Universe — Alpha 0.13 Living Universe
 
 The Alpha 0.6 Commissioner edition remains intact. Track & Field now uses the user's historical Decathlon Strategy source data and original FAC cards. This release focuses on track and field, not the broader planned Dynamic Sports World.
+
+## Alpha 0.13 — Living Sports Universe
+- Opt-in career registry with modeled simulation ages/scouting skill, monthly development/decline, fictional injuries and dated recovery, retirements and annually generated four-person prospect classes. Existing worlds are not enrolled automatically.
+- Golf, tennis and MMA rookies can be activated into the original playable roster. Development updates their existing roster rating arrays; optional injury penalties change future simulation ratings and clear after recovery. Original completed game snapshots and historical records remain untouched. Calendar changes apply before subsequent contests, so events simulated inside an advance interval are not retroactively changed.
+- Team-card players observed in football, basketball and soccer scoring data, plus fictional prospects for enabled team sports, can be signed, transferred and released into free agency in the management registry. Fixed team cards do not yet consume these roster transactions; no historical players or chart values are rewritten. Athletic profiles are management-only; boxing retains its native career engine. Career retirement does not delete fixtures or remove historic athletes from the original sport roster.
+- Head-to-head rivalries calculated from actual stored results across sports (excluding field competitions). Simulation stories flow into archived Daily Sports editions and Sports Network career broadcasts, with editorial impact scores rather than fake statistical results. Export career transactions to CSV.
+- Existing storage key, database, schema, sport engines and saved results preserved. Optional career metadata is persisted with the universe.
 
 ## Alpha 0.12 — Records & Statistics Center
 - Read-only standings across all 12 sports using completed engine events retained in the active universe. Win/loss/draw for duels; starts, wins, podiums and unclassified finishes for field events. Participant detail includes up to 50 recent results and recorded title-event wins.
