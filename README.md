@@ -1,6 +1,9 @@
-# SGE Sports Universe — Alpha 0.9 Schedule Center & Daily Sports
+# SGE Sports Universe — Alpha 0.10 Boxing Statistics
 
 The Alpha 0.6 Commissioner edition remains intact. Track & Field now uses the user's historical Decathlon Strategy source data and original FAC cards. This release focuses on track and field, not the broader planned Dynamic Sports World.
+
+## Alpha 0.10 — Boxing Statistics
+Read-only analytics from unique completed universe bouts (archive fallback for imported completed bouts). Division rates use the historical fight division and all completed bouts. Fighter rates can use wins, losses, or all appearances as denominator; draws and other results remain separate, and zero-denominator rates are shown as unavailable. Filter by division, search and sort fighters, view stoppages by round and export a CSV. No fight engine or storage changes; all existing results and rankings remain intact.
 
 ## Alpha 0.9
 - Schedule Center creates playable schedules for all 12 sports. Select a roster/collection, format, date, cadence, and entrants; preview all fixtures (first 100 displayed) before committing. It creates schedules in the original engine rather than adding manual placeholders, and checkpoints the universe first.
