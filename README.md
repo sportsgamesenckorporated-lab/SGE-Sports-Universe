@@ -1,6 +1,12 @@
-# SGE Sports Universe — Alpha 0.10 Boxing Statistics
+# SGE Sports Universe — Alpha 0.11 Sports Network
 
 The Alpha 0.6 Commissioner edition remains intact. Track & Field now uses the user's historical Decathlon Strategy source data and original FAC cards. This release focuses on track and field, not the broader planned Dynamic Sports World.
+
+## Alpha 0.11 — Sports Network
+- Watch automatically assembled animated result recaps, archived games, and a daily roundup ordered by story impact. Recorded play logs and statistical leaders appear when available; generated graphics are clearly labeled simulation, not footage. No outcomes are resimulated. Use sport, date, or participant filters.
+- Twelve curated official-publisher real-world YouTube videos, searchable by sport, with a watch-on-YouTube fallback. Add or remove your own YouTube links per universe. Videos require internet and may be region/embedding restricted.
+- Playback, pause, seek, restart, transcript, optional device narration and silent video recording on browsers supporting canvas capture and MediaRecorder. No video files are embedded in saves. Existing database, IDs, and save schema remain unchanged.
+- The same GitHub Pages URL and PWA installation are retained. Apply the update or reload; do not clear site data.
 
 ## Alpha 0.10 — Boxing Statistics
 Read-only analytics from unique completed universe bouts (archive fallback for imported completed bouts). Division rates use the historical fight division and all completed bouts. Fighter rates can use wins, losses, or all appearances as denominator; draws and other results remain separate, and zero-denominator rates are shown as unavailable. Filter by division, search and sort fighters, view stoppages by round and export a CSV. No fight engine or storage changes; all existing results and rankings remain intact.
