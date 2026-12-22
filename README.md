@@ -1,6 +1,12 @@
-# SGE Sports Universe — Alpha 0.11 Sports Network
+# SGE Sports Universe — Alpha 0.12 Records & Statistics
 
 The Alpha 0.6 Commissioner edition remains intact. Track & Field now uses the user's historical Decathlon Strategy source data and original FAC cards. This release focuses on track and field, not the broader planned Dynamic Sports World.
+
+## Alpha 0.12 — Records & Statistics Center
+- Read-only standings across all 12 sports using completed engine events retained in the active universe. Win/loss/draw for duels; starts, wins, podiums and unclassified finishes for field events. Participant detail includes up to 50 recent results and recorded title-event wins.
+- Record book with tied holders, date/competition and sport-specific measures (e.g. basketball points, football scoring-play yards, soccer goals and assists, boxing stoppages, baseball hits, golf 72-hole totals, athletics marks, motorsport race times and Olympic medals). Track times and other lower-is-better measures are handled correctly. Scoring formats and available league scopes remain separate.
+- Statistical leaders sum additive recorded values; nonzero performances are counted separately from starts. Daily record milestones, date/competition filters, search, minimum starts and CSV export of the active table. Imported dates can be estimated. Historical engine records must still be retained; no fabricated statistics are added for unstructured results or missing records.
+- No schema, sport engine or storage changes. Same GitHub Pages address and PWA installation.
 
 ## Alpha 0.11 — Sports Network
 - Watch automatically assembled animated result recaps, archived games, and a daily roundup ordered by story impact. Recorded play logs and statistical leaders appear when available; generated graphics are clearly labeled simulation, not footage. No outcomes are resimulated. Use sport, date, or participant filters.
