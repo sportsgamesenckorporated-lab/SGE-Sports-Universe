@@ -1,6 +1,14 @@
-# SGE Sports Universe — Alpha 0.15 Player Development
+# SGE Sports Universe — Alpha 0.16 Public Sports Portal
 
 The Alpha 0.6 Commissioner edition remains intact. Track & Field now uses the user's historical Decathlon Strategy source data and original FAC cards. This release focuses on track and field, not the broader planned Dynamic Sports World.
+
+## Alpha 0.16 — Public Sports Network
+
+Visit `public/` for a distinct, read-only publication with scoreboards, daily newspaper archives, standings, championship history and animated simulation highlights. The public site has no simulator or save controls and reads only the static `public/universe.json`. Visitors cannot update the shared edition without GitHub repository write access. The simulator itself remains available at the existing root URL and runs against each browser's own saves.
+
+From **Public Portal** in your commissioner app, select the active universe, set a public name and download `universe.json`. Review it and use the upload link to replace **public/universe.json** on main, then commit. GitHub Pages publishes the update. Repeat as desired; no token or browser-save synchronization is used. The initial empty publication is intentional. Only engine-derived fixtures/results, game-related archived stories and highlights, standings and champion data are projected. Career/contract details, raw save objects, manual results and settings are excluded. Names and game context you enter can still be public; check the file before publishing. The most recent 250 broadcasts are included. Standings use retained results, not league-specific official tie-break rules.
+
+The public downloads section links to actual base team/player chart data and engine files, a printable and JSON-downloadable card catalog across all twelve sports, a concise original rules guide, and the whole repository ZIP. Individual JavaScript engine files may require companion data; the full ZIP includes dependencies. Existing saves and engine logic are unchanged.
 
 ## Alpha 0.15 — Player Development & Dynamic Rosters
 
