@@ -1,6 +1,12 @@
-# SGE Sports Universe — Alpha 0.13 Living Universe
+# SGE Sports Universe — Alpha 0.14 Franchise Office
 
 The Alpha 0.6 Commissioner edition remains intact. Track & Field now uses the user's historical Decathlon Strategy source data and original FAC cards. This release focuses on track and field, not the broader planned Dynamic Sports World.
+
+## Alpha 0.14 — Franchise Office
+- Opt-in league and franchise metadata for football, basketball, baseball, soccer and hockey, with customizable conferences/divisions, realignment, owners, general managers and win-percentage goals. Existing universes are unchanged until explicitly enabled.
+- Custom baseball/hockey teams receive four original engine ratings and are playable in exhibitions and schedules. Existing teams can be affiliated with managed franchises in all five sports. Football/basketball require the same existing card set for a league schedule; soccer requires a common existing competition. Entirely custom football/basketball/soccer franchises are management-only until custom charts are implemented. Division labels do not change original league scheduling or playoff rules.
+- Annual fictional salary caps, 1–5 year contracts, rookie expansion selections and free-agent signing, release and trades with cap enforcement. Contract expiry occurs on calendar advance. Existing team-card player performance ratings are not rewritten by contracts; trades and drafts update the career roster, not static charts. Living Universe management is enabled if not already active, with automatic monthly progression initially paused.
+- Playable season creation, actual results and champions, franchise records, GM goal tracking, contract and league history, CSV export and coverage in Daily Sports and Sports Network. Historical game snapshots and original database/schema/URL remain intact.
 
 ## Alpha 0.13 — Living Sports Universe
 - Opt-in career registry with modeled simulation ages/scouting skill, monthly development/decline, fictional injuries and dated recovery, retirements and annually generated four-person prospect classes. Existing worlds are not enrolled automatically.

@@ -1,0 +1,25 @@
+const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('node:assert/strict');
+const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),c=vm.createContext({console,URL,crypto:require('node:crypto').webcrypto});c.window=c;
+for(const m of html.matchAll(/<script src="([^"]+)"/g))if(!['js/store.js','js/app.js','js/pwa.js'].includes(m[1]))vm.runInContext(fs.readFileSync(path.join(__dirname,'..',m[1]),'utf8'),c);
+vm.runInContext(`(()=>{
+const C=SGECore,F=SGEFranchise,L=SGELife,E=SGEExtra,w=C.create('Franchise test','2027-01-01',['baseball','hockey','football','basketball','soccer']);
+const old=JSON.stringify(w.modules);if(!F.start(w)||JSON.stringify(w.modules)!==old||w.life.auto||!C.validateWorld(w))throw Error('Opt-in preservation');
+const l=F.createLeague(w,{sport:'baseball',name:'Atlantic League',cap:100}),d=F.addDivision(w,l.id,'Central','North');F.renameDivision(w,l.id,d.id,'Central','National');
+const a=F.createTeam(w,{league:l.id,division:d.id,name:'Baltimore Captains',ratings:[8,7,6,5],owner:'Andrew',gm:'Casey'}),b=F.createTeam(w,{league:l.id,division:l.divisions[0].id,name:'Richmond Comets',ratings:[5,6,7,8]});
+if(!a.playable||!w.modules.baseball.roster.some(x=>x.id===a.teamId&&x.r[0]===8))throw Error('Custom playable team');
+F.realign(w,a.id,l.divisions[1].id);F.management(w,a.id,'Owner','GM',60);if(a.division!==l.divisions[1].id||a.goal!==60)throw Error('Management');
+L.generate(w,'baseball');const ps=F.pool(w,a.id);if(ps.length!==4)throw Error('Draft pool');const c=F.sign(w,a.id,ps[0].id,75,1,true);if(F.payroll(w,a.id)!==75||ps[0].team!==a.teamId)throw Error('Draft signing');
+let rejected=false;try{F.sign(w,a.id,ps[1].id,30,1)}catch{rejected=true}if(!rejected)throw Error('Cap enforcement');rejected=false;try{L.change(w,ps[0].id,'release')}catch{rejected=true}if(!rejected)throw Error('Contract guard');
+F.trade(w,c.id,b.id);if(F.payroll(w,a.id)!==0||F.payroll(w,b.id)!==75||ps[0].team!==b.teamId)throw Error('Trade');const second=F.sign(w,a.id,ps[1].id,35,1);F.release(w,second.id);if(F.payroll(w,a.id)!==0||ps[1].status!=='free')throw Error('Release');
+const season=F.season(w,l.id,{name:'Founders',date:w.date,interval:1,rounds:4,playoffs:false,auto:true});if(season.events.length!==1)throw Error('Playable season schedule');
+let x=C.advance(w,'2027-01-04',{baseball:true}).world;if(!C.validateWorld(x)||!x.franchise.seasons[0].champion||F.profile(x,a.id).starts!==1||!x.news.editions['2027-01-01'].stories.some(s=>s.headline.includes('wins Founders')))throw Error('Championship archive');
+x=C.advance(x,'2028-01-01',false).world;if(F.payroll(x,b.id)!==0||x.life.people[ps[0].id].status!=='free'||!C.validateWorld(x))throw Error('Contract expiry');
+const fl=F.createLeague(x,{sport:'football',name:'Gridiron',cap:500}),avail=F.available(x,'football'),t1=avail[0],t2=avail.find(t=>t.id!==t1.id&&t.scope===t1.scope),f1=F.createTeam(x,{league:fl.id,division:fl.divisions[0].id,adopt:t1.id}),f2=F.createTeam(x,{league:fl.id,division:fl.divisions[1].id,adopt:t2.id});if(!F.season(x,fl.id,{name:'Adopted season',date:x.date,interval:7,rounds:2,playoffs:false}).events.length)throw Error('Adopted football schedule');
+const f3=F.createTeam(x,{league:fl.id,division:fl.divisions[0].id,name:'Capitol Hawks'});if(f3.playable)throw Error('Misrepresented static chart');rejected=false;try{F.season(x,fl.id,{name:'Invalid',date:x.date,interval:7,rounds:2})}catch{rejected=true}if(!rejected)throw Error('Management-only schedule guard');
+const bl=F.createLeague(x,{sport:'basketball',name:'Hoops League',cap:200}),ba=F.available(x,'basketball'),bb=ba.find(t=>t.id!==ba[0].id&&t.scope===ba[0].scope);F.createTeam(x,{league:bl.id,division:bl.divisions[0].id,adopt:ba[0].id});F.createTeam(x,{league:bl.id,division:bl.divisions[1].id,adopt:bb.id});if(!F.season(x,bl.id,{name:'Hoops Founders',date:x.date,interval:3,rounds:2,playoffs:false}).events.length)throw Error('Adopted basketball schedule');
+const sl=F.createLeague(x,{sport:'soccer',name:'Soccer League',cap:200}),set=SGESchedule.sets(x,'soccer').find(([id])=>SGESchedule.entrants(x,'soccer',id).length>=2),si=SGESchedule.entrants(x,'soccer',set[0]).slice(0,2);for(const [id] of si)F.createTeam(x,{league:sl.id,division:sl.divisions[0].id,adopt:String(id)});const ss=F.season(x,sl.id,{name:'Soccer Founders',date:x.date,interval:7,rounds:2});if(ss.events.length!==1)throw Error('Adopted soccer schedule');
+x=C.advance(x,x.date,{soccer:true}).world;if(!x.franchise.seasons.find(s=>s.id===ss.id)?.champion)throw Error('Soccer season champion');
+SGENews.sync(x);if(!SGEMedia.entries(x).some(e=>e.report.life&&e.title.includes('joins')))throw Error('Franchise coverage');
+if(!C.validate(C.clone({schema:1,worlds:[x],active:x.id})))throw Error('Save roundtrip');
+console.log('PASS: optional management, native team ratings, divisions, cap enforcement, draft, protected trade/release, native season championship, contract expiry, adopted football schedule, history and save integrity');
+})()`,c);
