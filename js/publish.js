@@ -15,7 +15,7 @@ function build(w,opts={}){
  const editions=[...vals(a.news?.editions),a.news?.draft].filter(Boolean).map(ed=>({date:ed.date,stories:ed.stories.filter(s=>allowed.has(s.sourceId)&&!ed.reports?.[s.sourceId]?.life).map(s=>({sport:s.sport,headline:text(s.headline),detail:text(s.detail),context:text(s.context,160),rating:s.rating}))})).filter(ed=>ed.stories.length).sort((a,b)=>b.date.localeCompare(a.date));
  const broadcasts=M.entries(a).filter(e=>!e.report.life&&allowed.has(e.id)).slice(0,250).map(e=>({sport:e.sport,date:e.date,title:text(e.title),score:text(e.score),scenes:M.broadcast(e).scenes.slice(0,12).map(s=>({label:text(s.label,100),title:text(s.title),score:text(s.score),lines:s.lines.slice(0,8).map(v=>text(v))}))}));
  const champions=root.SGECommissioner.championships(a).map(e=>({sport:e.k,competition:text(e.name,180),champion:text(e.champion,160),date:e.date}));
- return {format:'SGE_PUBLIC_EDITION_1',title,date:a.date,published:new Date().toISOString(),sports:a.sports.filter(sport),events,editions,standings,champions,broadcasts};
+ return {format:'SGE_PUBLIC_EDITION_1',title,date:a.date,published:new Date().toISOString(),sports:a.sports.filter(sport),events,editions,standings,champions,broadcasts,...(root.SGEHistory?{history:root.SGEHistory.build(a,normalized,champions)}:{})};
 }
 root.SGEPublish={build};
 })(globalThis);

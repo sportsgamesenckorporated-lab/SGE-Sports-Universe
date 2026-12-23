@@ -1,6 +1,12 @@
-# SGE Sports Universe — Alpha 0.16 Public Sports Portal
+# SGE Sports Universe — Alpha 0.17 History & Honors
 
 The Alpha 0.6 Commissioner edition remains intact. Track & Field now uses the user's historical Decathlon Strategy source data and original FAC cards. This release focuses on track and field, not the broader planned Dynamic Sports World.
+
+## Alpha 0.17 — History & Honors
+- Public record book at `public/history.html`: league competition histories, team and individual competitor profiles, attributed player career totals, annual awards, Hall of Fame and team dynasties. Search/filter by sport and calendar year. Public profile links use opaque aliases.
+- Export a fresh edition from the existing Public Portal screen and replace `public/universe.json` to publish the additional records. Older editions remain readable. No save schema, engine or storage changes; nothing publishes automatically.
+- Annual awards are transparent derived honors for closed years only, with at least three decided/recorded events. Group competitors use 60% win rate plus 40% podium rate; ties share awards. Player leaders require actual additive metrics, not invented appearances. Historic dates marked estimated in the source may be used.
+- Hall qualification requires three closed active years, ten decided/recorded events and 100 honor points under the formulas shown on the portal. Retirement is not required. Championships match known names/competitions only, and dynasty summaries are grouped by sport. Award ceremony is animated score graphics, not actual footage.
 
 ## Alpha 0.16 — Public Sports Network
 
