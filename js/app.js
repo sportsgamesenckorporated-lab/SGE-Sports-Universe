@@ -4,7 +4,7 @@ const M=SGECommissioner;let busy=false;
 let state={schema:1,worlds:[],active:null,modifiedAt:0},view='dashboard',ready=false,frameWorld=null,frameSport=null,moduleSaveTimer=null,resultId=null,activeRequest=false;
 const world=()=>state.worlds.find(w=>w.id===state.active),fmt=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
 function notice(t='',error=false){$('notice').textContent=t;$('notice').classList.toggle('error',error)}
-function saved(){if(world()&&world().life)SGELife.sync(world());if(world()?.franchise)SGEFranchise.sync(world());if(typeof SGENews!=='undefined'&&world())SGENews.sync(world());state.modifiedAt=Math.max(Date.now(),(state.modifiedAt||0)+1);SGEStore.write(state).then(()=>{$('storageStatus').textContent=SGEStore.status()}).catch(e=>{notice(e.message,true);$('storageStatus').textContent=e.message})}
+function saved(){if(world()&&world().life)SGELife.sync(world());if(world()?.franchise)SGEFranchise.sync(world());if(world()?.development)SGEDevelopment.sync(world());if(typeof SGENews!=='undefined'&&world())SGENews.sync(world());state.modifiedAt=Math.max(Date.now(),(state.modifiedAt||0)+1);SGEStore.write(state).then(()=>{$('storageStatus').textContent=SGEStore.status()}).catch(e=>{notice(e.message,true);$('storageStatus').textContent=e.message})}
 function requireReady(){if(!ready)throw Error('Game storage is still loading.');if(busy)throw Error('Commissioner operation in progress.')}
 function doAction(fn){try{requireReady();fn()}catch(e){notice(e.message,true)}}
 function changeView(v){if(!['dashboard','commissioner','news','network','sports','scheduler','calendar','results','records','living','franchise','boxingstats','saves'].includes(v))return;if(view==='network'&&v!=='network')mediaLeave();view=v;render();window.scrollTo(0,0)}
@@ -285,7 +285,7 @@ function renderFranchises(w){if(frWorld!==w.id){frWorld=w.id;frTab='Leagues';frE
  const f=w.franchise;frEvents=SGERecords.extract(w);frOpts($('frSport'),options(w,false).filter(x=>FR.sports.has(x[0])),$('frSport').value);$('frCreateLeague').disabled=!$('frSport').value;
  frOpts($('frLeague'),f.leagues.map(l=>[l.id,l.name+' · '+sport(l.sport).name]),frNextLeague||$('frLeague').value);frNextLeague=null;frDraw();
 }
-function frDraw(){const w=world();if(!w?.franchise)return;const f=w.franchise,l=frSelected(w);for(const t of ['Leagues','Office','Contracts','History']){$('frTab'+t).classList.toggle('primary',frTab===t);$('fr'+t).hidden=frTab!==t}
+function frDraw(){const w=world();if(!w?.franchise)return;const f=w.franchise,l=frSelected(w);for(const t of ['Leagues','Office','Contracts','Development','History']){$('frTab'+t).classList.toggle('primary',frTab===t);$('fr'+t).hidden=frTab!==t}
  $('frSummary').innerHTML=[['Leagues',f.leagues.length],['Franchises',f.teams.length],['Active contracts',f.contracts.filter(c=>c.status==='active').length],['Championships',f.seasons.filter(s=>s.champion).length]].map(([a,b])=>'<div class="stat"><small>'+esc(a)+'</small><b>'+b+'</b></div>').join('');
  const fs=l?f.teams.filter(t=>t.league===l.id):[];frOpts($('frTeam'),fs.map(t=>[t.id,t.name]),frNextTeam||$('frTeam').value);frNextTeam=null;const t=frSelectedTeam(w);$('frLeagueTools').hidden=!l;$('frOfficeControls').hidden=!t;$('frContractTools').hidden=!t;
  if(l&&frTab==='Leagues'){
@@ -307,10 +307,11 @@ function frDraw(){const w=world();if(!w?.franchise)return;const f=w.franchise,l=
  const cs=p.contracts.filter(c=>c.status==='active');frOpts($('frContract'),cs.map(c=>[c.id,w.life.people[c.player].name+' · '+frNum(c.salary)]),$('frContract').value);frOpts($('frTradeTo'),f.teams.filter(x=>x.sport===t.sport&&x.id!==t.id).map(x=>[x.id,x.name]),$('frTradeTo').value);
  $('frSign').disabled=!pool.length;$('frDraft').disabled=!pool.length;$('frRelease').disabled=!cs.length;$('frTrade').disabled=!cs.length||!$('frTradeTo').value;
  $('frContractList').innerHTML=cs.map(c=>'<div class="fr-team-row"><b>'+esc(w.life.people[c.player].name)+'</b><span>'+frNum(c.salary)+' credits / yr</span><small>Expires '+esc(c.end)+'</small></div>').join('')||'<p class="empty-msg">No active contracts.</p>';}}
+ if(frTab==='Development')renderDevelopment(w,t);
  if(frTab==='History'){const seasons=f.seasons.filter(s=>!l||s.league===l.id);$('frChampions').innerHTML='<h3>Seasons &amp; championships</h3>'+seasons.map(s=>'<div class="fr-team-row"><b>'+esc(s.name)+'</b><span>'+esc(s.date)+'</span><small>'+esc(s.champion?f.teams.find(x=>x.id===s.champion)?.name+' · Champion':'In progress')+'</small></div>').join('');frLogRows=f.history.filter(e=>!l||e.league===l.id).slice().reverse();$('frLog').innerHTML='<h3>Transaction history</h3>'+frLogRows.slice(0,300).map(e=>'<article class="life-story"><small class="kicker">'+esc(e.date+' · '+e.type)+'</small><h3>'+esc(e.headline)+'</h3><p>'+esc(e.detail)+'</p></article>').join('');$('frCSV').disabled=!frLogRows.length}
 }
 $('frEnable').onclick=()=>frAction(w=>FR.start(w),'Franchise Office enabled. Original saves and results preserved.');
-for(const t of ['Leagues','Office','Contracts','History'])$('frTab'+t).onclick=()=>{frTab=t;frDraw()};
+for(const t of ['Leagues','Office','Contracts','Development','History'])$('frTab'+t).onclick=()=>{frTab=t;frDraw()};
 $('frLeague').onchange=()=>{$('frTeam').value='';$('frAdopt').value='';$('frSeasonName').value='';frEditKey='';frDraw()};$('frTeam').onchange=()=>{frEditKey='';frDraw()};$('frAdopt').onchange=frDraw;
 $('frCreateLeague').onclick=()=>frAction(w=>{const l=FR.createLeague(w,{sport:$('frSport').value,name:$('frLeagueName').value,cap:$('frCap').value});frNextLeague=l.id;$('frLeagueName').value='';return l},'League created.');
 $('frAddDivision').onclick=()=>frAction(w=>FR.addDivision(w,$('frLeague').value,$('frDivisionName').value,$('frConference').value),'Division created.');
@@ -327,3 +328,26 @@ $('frRelease').onclick=()=>{if(confirm('Release this contract and free the cap c
 $('frTrade').onclick=()=>frAction(w=>FR.trade(w,$('frContract').value,$('frTradeTo').value),'Contract traded.');
 $('frCSV').onclick=()=>download('SGE_Franchise_History_'+world().date+'.csv',[['Date','Type','Headline','Detail'],...frLogRows.map(e=>[e.date,e.type,e.headline,e.detail])].map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv;charset=utf-8');
 document.addEventListener('click',e=>{const id=e.target.closest('button')?.dataset?.frOpen;if(id){$('frTeam').value=id;frEditKey='';frTab='Office';frDraw()}});
+
+// Player development, kept in the selected universe and saved via the existing checkpoint path.
+function renderDevelopment(w,t){const D=SGEDevelopment,d=w.development;$('devIntro').hidden=!!d;$('devContent').hidden=!d;if(!d)return;$('devControls').hidden=!t;if(!t){$('devSummary').innerHTML='<p class="empty-msg">Add or select a franchise first.</p>';return}
+ const p=D.profile(w,t.id),active=!!p.cfg?.enabled;
+ $('devSummary').innerHTML='<h3>'+esc(t.name)+'</h3><div class="stats">'+[['Roster strength',p.strength.toFixed(1)+' / 100'],['Healthy contributors',p.selected.length+' / '+p.target],['In recovery',p.injured],['Rating impact',active?(p.delta>=0?'+':'')+p.delta.toFixed(1):'Off']].map(([a,b])=>'<div class="stat"><small>'+esc(a)+'</small><b>'+esc(b)+'</b></div>').join('')+'</div>';
+ $('devToggle').disabled=!p.supported;$('devToggle').textContent=active?'Pause dynamic ratings':'Activate dynamic ratings';
+ $('devNote').textContent=p.supported?'Open slots use neutral baseline 60. Healthy players contribute skill above or below 60, averaged across '+p.target+' slots. '+(FR.native.has(t.sport)?'Each original 1–10 team rating shifts by strength difference / 12.':'Game-start snapshots apply a bounded adjustment to the original source charts; actual player finders remain unchanged.'):'Scouting and development only: this team does not support dynamic game ratings.';
+ frOpts($('devPlayer'),p.players.map(x=>[x.id,x.name+' · Skill '+x.skill+' · Age '+SGELife.age(x,w.date)]),$('devPlayer').value);
+ const pool=FR.pool(w,t.id);frOpts($('devScoutPlayer'),pool.map(x=>[x.id,x.name+' · '+x.status]),$('devScoutPlayer').value);
+ $('devScout').disabled=!pool.length;$('devClass').disabled=d.classes.includes(t.sport+':'+w.date.slice(0,4));$('devSnapshot').disabled=d.snapshots.some(s=>s.team===t.id&&s.year===w.date.slice(0,4));
+ $('devArchive').innerHTML=d.snapshots.filter(x=>x.team===t.id).slice().reverse().map(x=>'<div class="fr-team-row"><b>'+esc(x.year)+'</b><span>'+esc(x.date)+'</span><small>Strength '+x.strength+' / 100 · '+x.healthy+' contributors</small></div>').join('')||'<p class="empty-msg">No archived preseason ratings.</p>';
+ renderDevPlayer(w);renderDevScout(w,t)
+}
+function renderDevPlayer(w){const d=w.development,p=w.life.people[$('devPlayer').value];$('devTrain').disabled=!p||!!p.injury||d.training[p.id]?.month===w.date.slice(0,7);if(!p){$('devCareer').innerHTML='<p class="empty-msg">Sign a player in Contracts &amp; draft first.</p>';return}
+ const s=SGEDevelopment.stats(w,p.id,frEvents),last=d.training[p.id];$('devCareer').innerHTML='<div class="fr-team-row"><b>'+esc(p.name)+'</b><span>Skill '+p.skill+' / Potential '+p.potential+'</span><small>'+esc(last?'Last training '+last.date+' · '+last.before+' → '+last.after:'No training logged')+'</small></div><h4>Recorded career statistics</h4>'+ (s.length?s.map(x=>'<div class="fr-team-row"><b>'+esc(x.label)+'</b><span>'+esc(x.total+' '+x.unit)+'</span><small>'+x.performances+' recorded scoring performances</small></div>').join(''):'<p class="muted">No attributed individual statistics in retained game logs. Roster membership does not imply game appearances.</p>')}
+function renderDevScout(w,t){const r=w.development.scouts[JSON.stringify([t.id,$('devScoutPlayer').value])];$('devReport').innerHTML=r?'<div class="fr-team-row"><b>'+esc(w.life.people[r.player].name)+'</b><span>Skill '+r.skill+' · Potential '+r.low+'–'+r.high+'</span><small>Age '+r.age+' · Scouted '+esc(r.date)+'</small></div>':'<p class="muted">Select a player and scout to archive an evaluation.</p>'}
+$('devEnable').onclick=()=>frAction(w=>SGEDevelopment.start(w),'Player development enabled.');
+$('devToggle').onclick=()=>frAction(w=>{const id=$('frTeam').value;SGEDevelopment.configure(w,id,!w.development.teams[id]?.enabled)},'Dynamic rating setting updated.');
+$('devTrain').onclick=()=>frAction(w=>SGEDevelopment.train(w,$('frTeam').value,$('devPlayer').value),r=>'Training recorded: '+r.before+' → '+r.after+'.');
+$('devScout').onclick=()=>frAction(w=>SGEDevelopment.scout(w,$('frTeam').value,$('devScoutPlayer').value),'Scouting report saved.');
+$('devSnapshot').onclick=()=>frAction(w=>SGEDevelopment.snapshot(w,$('frTeam').value),'Preseason strength archived.');
+$('devClass').onclick=()=>frAction(w=>SGEDevelopment.draftClass(w,$('frTeam').value),n=>n+' fictional prospects added.');
+$('devPlayer').onchange=()=>renderDevPlayer(world());$('devScoutPlayer').onchange=()=>renderDevScout(world(),frSelectedTeam(world()));

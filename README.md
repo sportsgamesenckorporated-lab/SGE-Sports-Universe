@@ -1,6 +1,12 @@
-# SGE Sports Universe — Alpha 0.14 Franchise Office
+# SGE Sports Universe — Alpha 0.15 Player Development
 
 The Alpha 0.6 Commissioner edition remains intact. Track & Field now uses the user's historical Decathlon Strategy source data and original FAC cards. This release focuses on track and field, not the broader planned Dynamic Sports World.
+
+## Alpha 0.15 — Player Development & Dynamic Rosters
+
+In Franchise Office → Player development, enable the optional system in each existing universe. Scout supplemental rookie classes (one per team sport/year), train healthy rostered players once per simulation month, archive annual preseason ratings, and review actual attributed player statistics from retained game logs. Existing Living Universe monthly progression and retirement remain available independently. Training uses modeled age and potential. Generated names, ages, contracts and scouting values are fictional.
+
+Rating adjustments are opt-in per playable franchise. Healthy active players contribute (skill − 60) averaged over the sport's target slots (football 22, basketball 5, baseball 9, hockey 6; soccer 11 for scouting only). Unfilled slots are neutral. Baseball/hockey use original ratings plus delta / 12, clamped to 1–10; football selects an alternative legal result from the same FAC-controlled chart at bounded probability; basketball adjusts shot thresholds by 0.4 times the relative roster delta. Game-start snapshots preserve ongoing and completed contests. Player finders and original card attribution are unchanged. Soccer and management-only custom teams are still scouting/training only; fully new football, basketball and soccer charts are not included. Commissioner advances update ratings between calendar batches. Player career totals only count actual attributed metrics, not invented appearances.
 
 ## Alpha 0.14 — Franchise Office
 - Opt-in league and franchise metadata for football, basketball, baseball, soccer and hockey, with customizable conferences/divisions, realignment, owners, general managers and win-percentage goals. Existing universes are unchanged until explicitly enabled.
